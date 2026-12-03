@@ -1,0 +1,16 @@
+.git
+.venv
+__pycache__
+*.pyc
+.pytest_cache
+.DS_Store
+tests
+postman
+site
+tools
+.env
+.env.example
+compose.yaml
+README.md
+pytest.ini
+requirements-dev.txt

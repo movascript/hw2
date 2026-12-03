@@ -10,20 +10,34 @@ from pathlib import Path
 
 
 def join(path: str | Path, name: str) -> int:
-    """Append one person and return the ticket number.
+    """Append one person and return the ticket number."""
+    if not isinstance(name, str) or "\n" in name or "\r" in name:
+        raise ValueError("invalid name")
+    cleaned = name.strip()
+    if not cleaned or len(cleaned) > 40:
+        raise ValueError("invalid name")
 
-    The ticket number is how many names are in the file after this join.
-    Strip spaces around the name before storing it.
-    Raise ValueError, and do not create or change the file, when the
-    stripped name is empty, longer than 40 characters, or the original
-    name contains a newline.
-    """
-    raise NotImplementedError("TODO: append a line and return the ticket number")
+    queue_path = Path(path)
+    queue_path.parent.mkdir(parents=True, exist_ok=True)
+    lines = (
+        queue_path.read_text(encoding="utf-8").splitlines()
+        if queue_path.exists()
+        else []
+    )
+    lines.append(cleaned)
+    queue_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    return len(lines)
 
 
 def take(path: str | Path) -> str:
-    """Remove and return the first name.
-
-    Raise LookupError when the file is missing or has no names.
-    """
-    raise NotImplementedError("TODO: remove the first line and return that name")
+    """Remove and return the first name."""
+    queue_path = Path(path)
+    if not queue_path.exists():
+        raise LookupError("queue is empty")
+    lines = queue_path.read_text(encoding="utf-8").splitlines()
+    if not lines:
+        raise LookupError("queue is empty")
+    first = lines.pop(0)
+    remaining = ("\n".join(lines) + "\n") if lines else ""
+    queue_path.write_text(remaining, encoding="utf-8")
+    return first
