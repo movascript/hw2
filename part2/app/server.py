@@ -1,4 +1,4 @@
-❊ test comment
+# test comment
 
 """HTTP API for the lab queue."""
 
