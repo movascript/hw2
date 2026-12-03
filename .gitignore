@@ -1,0 +1,10 @@
+.DS_Store
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+part1/secrets/*.tar
+part1/secrets/leaky-layers/
+part1/secrets/safe-layers/
+part2/.env
