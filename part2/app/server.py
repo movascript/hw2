@@ -2,12 +2,12 @@
 
 from __future__ import annotations
 
-from collections.abc import Callable
-from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
 import os
-from pathlib import Path
 import time
+from collections.abc import Callable
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
 
 from app.metrics import (
     normalize_route,
@@ -16,7 +16,8 @@ from app.metrics import (
     record_request,
     render_metrics,
 )
-from app.queue import join as file_join, take as file_take
+from app.queue import join as file_join
+from app.queue import take as file_take
 
 
 class QueueHTTPServer(ThreadingHTTPServer):
@@ -87,7 +88,7 @@ class QueueHandler(BaseHTTPRequestHandler):
                 record_error(route, 400, "validation")
                 self._finish("POST", route, 400, start)
                 return
-            except Exception:
+            except OSError:
                 self._send_text(503, "backend unavailable")
                 record_error(route, 503, "db_unavailable")
                 self._finish("POST", route, 503, start)
@@ -104,7 +105,7 @@ class QueueHandler(BaseHTTPRequestHandler):
                 record_error(route, 404, "empty_queue")
                 self._finish("POST", route, 404, start)
                 return
-            except Exception:
+            except OSError:
                 record_db_op("take", time.perf_counter() - db_start)
                 self._send_text(503, "backend unavailable")
                 record_error(route, 503, "db_unavailable")

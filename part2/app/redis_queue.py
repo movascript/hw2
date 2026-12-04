@@ -34,15 +34,24 @@ class RedisQueue:
 
     def join(self, name: str) -> int:
         cleaned = _validate_name(name)
-        # RPUSH atomically appends and returns the new length (ticket number).
-        return int(self.client.rpush(self.key, cleaned))
+        try:
+            # RPUSH atomically appends and returns the new length (ticket number).
+            return int(self.client.rpush(self.key, cleaned))
+        except redis.RedisError as exc:
+            raise OSError("redis unavailable") from exc
 
     def take(self) -> str:
-        # LPOP atomically removes and returns the first element, or None if empty.
-        item = self.client.lpop(self.key)
+        try:
+            # LPOP atomically removes and returns the first element, or None if empty.
+            item = self.client.lpop(self.key)
+        except redis.RedisError as exc:
+            raise OSError("redis unavailable") from exc
         if item is None:
             raise LookupError("queue is empty")
         return str(item)
 
     def length(self) -> int:
-        return int(self.client.llen(self.key))
+        try:
+            return int(self.client.llen(self.key))
+        except redis.RedisError as exc:
+            raise OSError("redis unavailable") from exc

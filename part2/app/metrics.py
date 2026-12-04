@@ -2,15 +2,25 @@
 
 from __future__ import annotations
 
+import logging
 import os
 from typing import Any
 
 try:
-    from prometheus_client import CONTENT_TYPE_LATEST, Counter, Gauge, Histogram, generate_latest
+    from prometheus_client import (
+        CONTENT_TYPE_LATEST,
+        Counter,
+        Gauge,
+        Histogram,
+        generate_latest,
+    )
+
     HAS_PROMETHEUS = True
 except ImportError:  # Core tests/CI do not install bonus dependencies.
     CONTENT_TYPE_LATEST = "text/plain; charset=utf-8"
     HAS_PROMETHEUS = False
+
+logger = logging.getLogger(__name__)
 
 KNOWN_ROUTES = {"/health", "/join", "/next", "/metrics"}
 LATENCY_BUCKETS = (0.001, 0.005, 0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1.0, 2.5)
@@ -85,7 +95,7 @@ def render_metrics(length_fn: Any = None) -> tuple[bytes, str]:
     if length_fn is not None:
         try:
             QUEUE_LENGTH.labels(instance=_INSTANCE).set(float(length_fn()))
-        except Exception:
+        except OSError:
             # Keep /metrics responding even when Redis is temporarily down.
-            pass
+            logger.warning("Failed to refresh queue_length metric")
     return generate_latest(), CONTENT_TYPE_LATEST
