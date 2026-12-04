@@ -1,0 +1,52 @@
+name: Manual Deploy Tag to Pages
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Git tag to deploy
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Checkout requested tag
+        uses: actions/checkout@v4
+        with:
+          ref: refs/tags/${{ inputs.tag }}
+
+      - name: Replace __VERSION__ with tag name
+        env:
+          VERSION: ${{ inputs.tag }}
+        run: |
+          python3 -c '
+          import os
+          from pathlib import Path
+          p = Path("part2/site/index.html")
+          html = p.read_text(encoding="utf-8")
+          assert "__VERSION__" in html, "__VERSION__ placeholder not found"
+          p.write_text(html.replace("__VERSION__", os.environ["VERSION"], 1), encoding="utf-8")
+          '
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: part2/site
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
