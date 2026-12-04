@@ -6,12 +6,12 @@ with a temporary directory, and do not start Docker.
 
 from __future__ import annotations
 
-from contextlib import contextmanager
 import fcntl
 import os
-from pathlib import Path
 import tempfile
-from typing import Iterator
+from collections.abc import Iterator
+from contextlib import contextmanager
+from pathlib import Path
 
 
 @contextmanager
