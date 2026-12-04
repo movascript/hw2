@@ -15,3 +15,4 @@ README.md
 pytest.ini
 requirements-dev.txt
 nginx.conf
+prometheus.yml
